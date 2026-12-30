@@ -1,0 +1,56 @@
+services:
+  py-code-intel:
+    build:
+      context: ./py-code-intel
+    container_name: py-code-intel
+    restart: unless-stopped
+    mem_limit: 768m
+    ports:
+      - "127.0.0.1:8788:8788"
+    volumes:
+      - ${WORKSPACE_HOST_DIR:-./examples/demo-workspace}:/workspace
+      - py-code-intel-data:/data
+      - ./py-code-intel/app:/opt/py-code-intel/app:ro
+      - ./py-code-intel/tests:/opt/py-code-intel/tests:ro
+    environment:
+      WORKSPACE_ROOT: ${WORKSPACE_ROOT:-/workspace}
+      ALLOWED_ROOTS: ${ALLOWED_ROOTS:-/workspace:/opt/py-code-intel}
+      METRICS_DB_PATH: /data/metrics.sqlite3
+      WIN_PATH_MAP: ${WIN_PATH_MAP:-}
+      EXTRA_EXCLUDED_DIRS: ${EXTRA_EXCLUDED_DIRS:-}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8788/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 5s
+
+  js-code-intel:
+    build:
+      context: ./js-code-intel
+    container_name: js-code-intel
+    restart: unless-stopped
+    mem_limit: 768m
+    ports:
+      - "127.0.0.1:8789:8789"
+    volumes:
+      - ${WORKSPACE_HOST_DIR:-./examples/demo-workspace}:/workspace
+      - js-code-intel-data:/data
+      - ./js-code-intel/app:/opt/js-code-intel/app:ro
+      - ./js-code-intel/tests:/opt/js-code-intel/tests:ro
+    environment:
+      WORKSPACE_ROOT: ${WORKSPACE_ROOT:-/workspace}
+      ALLOWED_ROOTS: ${ALLOWED_ROOTS:-/workspace:/opt/js-code-intel}
+      METRICS_DB_PATH: /data/metrics.sqlite3
+      WIN_PATH_MAP: ${WIN_PATH_MAP:-}
+      EXTRA_EXCLUDED_DIRS: ${EXTRA_EXCLUDED_DIRS:-}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8789/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 5s
+
+volumes:
+  py-code-intel-data:
+  js-code-intel-data:

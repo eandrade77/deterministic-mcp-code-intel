@@ -1,0 +1,67 @@
+name: CI — Python & JavaScript Code Intel MCP
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  py-code-intel-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: py-code-intel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v5
+      - name: Install dependencies
+        run: uv pip install --system -r requirements.txt
+      - name: Lint with Ruff
+        run: ruff check --select E,F,W,I --ignore E501 app tests
+      - name: Run unit & integration suite
+        env:
+          PYTHONPATH: .
+        run: pytest -q tests
+
+  js-code-intel-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: js-code-intel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: astral-sh/setup-uv@v5
+      - name: Install Python & Biome dependencies
+        run: |
+          uv pip install --system -r requirements.txt
+          npm install -g @biomejs/biome@1.9.4
+      - name: Run unit & integration suite
+        env:
+          PYTHONPATH: .
+        run: pytest -q tests
+
+  demo-workspace-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run demo workspace tests
+        run: |
+          pip install pytest
+          PYTHONPATH=examples/demo-workspace pytest -q examples/demo-workspace/test_models.py
+          node --test examples/demo-workspace/test_web_app.mjs

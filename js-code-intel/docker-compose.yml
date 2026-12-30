@@ -1,0 +1,40 @@
+services:
+  js-code-intel:
+    build: .
+    container_name: js-code-intel
+    restart: unless-stopped
+    mem_limit: 768m
+    labels:
+      org.opencontainers.image.title: "js-code-intel"
+      org.opencontainers.image.description: "Local deterministic JavaScript / Node.js / TypeScript / HTML / WebGL2 Code Intelligence, Biome Linter, Protocol Mapper & Node Test Sandbox MCP/REST Server (saves 50-99% tokens)"
+      io.modelcontextprotocol.server.name: "js-code-intel"
+      io.modelcontextprotocol.server.stdio: "docker exec -i js-code-intel python -m app.mcp_server"
+      io.modelcontextprotocol.server.http: "http://127.0.0.1:8789/mcp"
+      io.modelcontextprotocol.server.manifest: "http://127.0.0.1:8789/.well-known/mcp.json"
+      io.modelcontextprotocol.server.dashboard: "http://127.0.0.1:8789/dashboard"
+      io.modelcontextprotocol.server.docs: "http://127.0.0.1:8789/ai-docs"
+      io.modelcontextprotocol.server.openapi: "http://127.0.0.1:8789/openapi.json"
+      ai.discovery.capabilities: "javascript-ast,typescript-ast,html-inline-script,webgl2-glsl,iife-unwrap,protocol-map,biome-lint,node-test-runner,ast-refactor"
+      ai.discovery.cli_help: "docker exec js-code-intel python -m app.mcp_server --help"
+    ports:
+      - "127.0.0.1:8789:8789"
+    volumes:
+      - ${WORKSPACE_HOST_DIR:-../examples/demo-workspace}:/workspace
+      - js-code-intel-data:/data
+      - ./app:/opt/js-code-intel/app:ro
+      - ./tests:/opt/js-code-intel/tests:ro
+      - ./README.md:/opt/js-code-intel/README.md:ro
+    environment:
+      WORKSPACE_ROOT: ${WORKSPACE_ROOT:-/workspace}
+      ALLOWED_ROOTS: ${ALLOWED_ROOTS:-/workspace:/opt/js-code-intel}
+      METRICS_DB_PATH: /data/metrics.sqlite3
+      WIN_PATH_MAP: ${WIN_PATH_MAP:-}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8789/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 5s
+
+volumes:
+  js-code-intel-data:

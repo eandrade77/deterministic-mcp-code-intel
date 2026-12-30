@@ -1,0 +1,40 @@
+services:
+  py-code-intel:
+    build: .
+    container_name: py-code-intel
+    restart: unless-stopped
+    mem_limit: 768m
+    labels:
+      org.opencontainers.image.title: "py-code-intel"
+      org.opencontainers.image.description: "Local deterministic Python Code Intelligence, Static Analysis, Pytest Sandbox & Refactoring MCP/REST Server (saves 40-98% tokens)"
+      io.modelcontextprotocol.server.name: "py-code-intel"
+      io.modelcontextprotocol.server.stdio: "docker exec -i py-code-intel python -m app.mcp_server"
+      io.modelcontextprotocol.server.http: "http://127.0.0.1:8788/mcp"
+      io.modelcontextprotocol.server.manifest: "http://127.0.0.1:8788/.well-known/mcp.json"
+      io.modelcontextprotocol.server.dashboard: "http://127.0.0.1:8788/dashboard"
+      io.modelcontextprotocol.server.docs: "http://127.0.0.1:8788/ai-docs"
+      io.modelcontextprotocol.server.openapi: "http://127.0.0.1:8788/openapi.json"
+      ai.discovery.capabilities: "python-ast,outline,symbol-read,references,impact-graph,ruff,basedpyright,vulture,bandit,pytest,rope-refactor"
+      ai.discovery.cli_help: "docker exec py-code-intel python -m app.mcp_server --help"
+    ports:
+      - "127.0.0.1:8788:8788"
+    volumes:
+      - ${WORKSPACE_HOST_DIR:-../examples/demo-workspace}:/workspace
+      - py-code-intel-data:/data
+      - ./app:/opt/py-code-intel/app:ro
+      - ./tests:/opt/py-code-intel/tests:ro
+      - ./README.md:/opt/py-code-intel/README.md:ro
+    environment:
+      WORKSPACE_ROOT: ${WORKSPACE_ROOT:-/workspace}
+      ALLOWED_ROOTS: ${ALLOWED_ROOTS:-/workspace:/opt/py-code-intel}
+      METRICS_DB_PATH: /data/metrics.sqlite3
+      WIN_PATH_MAP: ${WIN_PATH_MAP:-}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8788/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 5s
+
+volumes:
+  py-code-intel-data:

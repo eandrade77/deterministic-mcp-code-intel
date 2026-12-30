@@ -1,0 +1,24 @@
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.32,<1.0
+pydantic>=2.9,<3.0
+mcp>=1.6,<2.0
+
+# Static analysis & deterministic refactoring
+ruff>=0.8,<1.0
+basedpyright>=1.22,<2.0
+vulture>=2.13,<3.0
+bandit>=1.8,<2.0
+libcst>=1.5,<2.0
+rope>=1.13,<2.0
+
+# Test runner & common web/backend libraries
+pytest>=8.3,<9.0
+httpx>=0.27,<1.0
+numpy>=1.26,<3.0
+scipy>=1.13,<2.0
+pillow>=10.4,<12.0
+flask>=3.0,<4.0
+sqlalchemy>=2.0,<3.0
+psycopg2-binary>=2.9,<3.0
+python-dotenv>=1.0,<2.0
+tzdata>=2024.2
